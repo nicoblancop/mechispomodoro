@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mechi's Pomodoro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Dentist Aesthetic Palette - Clean Teals and Whites */
+            --primary-teal: #26A69A;
+            --light-teal: #E0F2F1;
+            --white: #FFFFFF;
+            --text-dark: #004D40;
+            --text-light: #4DB6AC;
+            --bg-gradient: linear-gradient(135deg, #E0F7FA 0%, #E0F2F1 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            /* Removes highlight on tap on iOS */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Main Card Container - optimized for iPad width */
+        .container {
+            background: var(--white);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 121, 107, 0.1);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* Teeth Emoji Container */
+        .tooth-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            display: inline-block; 
+        }
+
+        h1 {
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            font-size: 2.2rem;
+            color: var(--primary-teal);
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #546E7A;
+            margin-bottom: 30px;
+            font-weight: 500;
+            line-height: 1.5;
+            padding: 0 10px;
+            font-style: italic;
+        }
+
+        /* Large Timer Display */
+        .timer-display {
+            font-size: 6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-variant-numeric: tabular-nums;
+            margin: 20px 0;
+            text-shadow: 2px 2px 0px rgba(38, 166, 154, 0.1);
+        }
+
+        /* Status Badge (Concentration vs Break) */
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 50px;
+            background-color: var(--light-teal);
+            color: var(--primary-teal);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Settings Inputs Grid */
+        .settings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #B2DFDB;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.3s;
+            text-align: center;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-teal);
+        }
+
+        /* Buttons */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        button {
+            border: none;
+            padding: 15px 30px;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            min-width: 120px;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-teal);
+            color: white;
+            box-shadow: 0 4px 15px rgba(38, 166, 154, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #ECEFF1;
+            color: #546E7A;
+        }
+
+        .btn-reset {
+            background-color: #FFAB91;
+            color: #D84315;
+        }
+
+        /* YouTube Section */
+        .youtube-section {
+            border-top: 2px dashed #B2DFDB;
+            padding-top: 25px;
+        }
+
+        .youtube-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #B2DFDB;
+            margin-bottom: 15px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Decorative Background Shapes */
+        .shape {
+            position: absolute;
+            z-index: -1;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        .shape-1 { top: -20px; left: -20px; width: 150px; }
+        .shape-2 { bottom: -20px; right: -20px; width: 200px; }
+
+        @media (max-width: 400px) {
+            .timer-display { font-size: 4.5rem; }
+            .container { padding: 25px; }
+            button { padding: 12px 20px; min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <svg class="shape shape-1" viewBox="0 0 100 100" fill="#26A69A">
+            <circle cx="50" cy="50" r="50"/>
+        </svg>
+        <svg class="shape shape-2" viewBox="0 0 100 100" fill="#80DEEA">
+            <rect width="100" height="100" rx="30" />
+        </svg>
+
+        <div class="tooth-icon">
+            🦷🦷🦷
+        </div>
+
+        <h1>Mechi's Pomodoro</h1>
+        <div class="subtitle">Pololo te armo esto basado en la ley de parkinson y asi sos menos trolo</div>
+
+        <div class="status-badge" id="mode-text">Concentration</div>
+
+        <div class="timer-display" id="time-display">60:00</div>
+
+        <div class="settings">
+            <div class="input-group">
+                <label>Focus (min)</label>
+                <input type="number" id="focus-time" value="60" min="1" max="180">
+            </div>
+            <div class="input-group">
+                <label>Break (min)</label>
+                <input type="number" id="break-time" value="10" min="1" max="60">
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" id="start-btn" onclick="toggleTimer()">Start</button>
+            <button class="btn-reset" onclick="resetTimer()">Reset</button>
+        </div>
+
+        <div class="youtube-section">
+            <input type="text" class="youtube-input" id="youtube-url" placeholder="Paste YouTube Link Here" value="https://www.youtube.com/live/jfKfPfyJRdk?si=NhCN1LAAuQ17sSR_">
+            <button class="btn-secondary" onclick="loadVideo()" style="margin-bottom:15px; width:100%; padding: 10px;">Update Music</button>
+            
+            <div class="video-container">
+                <iframe id="youtube-frame" 
+                    src="https://www.youtube.com/embed/jfKfPfyJRdk?playsinline=1&enablejsapi=1&origin=https://github.io" 
+                    title="Lo-Fi Player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft;
+        let timerId = null;
+        let isWorkMode = true;
+
+        const timeDisplay = document.getElementById('time-display');
+        const startBtn = document.getElementById('start-btn');
+        const modeText = document.getElementById('mode-text');
+        const focusInput = document.getElementById('focus-time');
+        const breakInput = document.getElementById('break-time');
+
+        function init() {
+            timeLeft = focusInput.value * 60;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const displayString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            timeDisplay.textContent = displayString;
+            document.title = `${displayString} - Mechi's Pomodoro`;
+        }
+
+        function toggleTimer() {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+                startBtn.textContent = "Resume";
+                startBtn.classList.remove('btn-secondary');
+                startBtn.classList.add('btn-primary');
+            } else {
+                if(timeLeft === undefined || timeLeft === null) init();
+                
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                    
+                    if (timeLeft < 0) {
+                        clearInterval(timerId);
+                        timerId = null;
+                        switchMode();
+                    }
+                }, 1000);
+                startBtn.textContent = "Pause";
+                startBtn.classList.remove('btn-primary');
+                startBtn.classList.add('btn-secondary');
+            }
+        }
+
+        function switchMode() {
+            isWorkMode = !isWorkMode;
+            if (isWorkMode) {
+                timeLeft = focusInput.value * 60;
+                modeText.textContent = "Concentration";
+                modeText.style.backgroundColor = "#E0F2F1";
+                modeText.style.color = "#26A69A";
+                alert("Break is over! Time to focus again.");
+            } else {
+                timeLeft = breakInput.value * 60;
+                modeText.textContent = "Break Time";
+                modeText.style.backgroundColor = "#E1F5FE";
+                modeText.style.color = "#0277BD";
+                alert("Great job! Take a break.");
+            }
+            updateDisplay();
+            startBtn.textContent = "Start " + (isWorkMode ? "Focus" : "Break");
+            startBtn.classList.remove('btn-secondary');
+            startBtn.classList.add('btn-primary');
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            isWorkMode = true;
+            modeText.textContent = "Concentration";
+            modeText.style.backgroundColor = "#E0F2F1";
+            modeText.style.color = "#26A69A";
+            timeLeft = focusInput.value * 60;
+            updateDisplay();
+            startBtn.textContent = "Start";
+            startBtn.classList.remove('btn-secondary');
+            startBtn.classList.add('btn-primary');
+        }
+
+        focusInput.addEventListener('change', () => {
+            if (!timerId && isWorkMode) {
+                let val = parseInt(focusInput.value);
+                if(val < 1) focusInput.value = 1;
+                timeLeft = focusInput.value * 60;
+                updateDisplay();
+            }
+        });
+
+        breakInput.addEventListener('change', () => {
+            if (!timerId && !isWorkMode) {
+                let val = parseInt(breakInput.value);
+                if(val < 1) breakInput.value = 1;
+                timeLeft = breakInput.value * 60;
+                updateDisplay();
+            }
+        });
+
+        // UPDATED: Function to handle video loading with iPad fixes
+        function loadVideo() {
+            const urlInput = document.getElementById('youtube-url').value;
+            const frame = document.getElementById('youtube-frame');
+            let videoId = '';
+
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = urlInput.match(regExp);
+
+            if (match && match[2].length === 11) {
+                videoId = match[2];
+            } else if (urlInput.includes('/live/')) {
+                 const parts = urlInput.split('/live/');
+                 const subparts = parts[1].split('?');
+                 videoId = subparts[0];
+            }
+
+            if (videoId) {
+                // We add playsinline=1 (crucial for iPad) and enablejsapi=1
+                frame.src = `https://www.youtube.com/embed/${videoId}?playsinline=1&enablejsapi=1&origin=${window.location.origin}`;
+            } else {
+                alert("Couldn't parse YouTube URL. Please try copy-pasting the full link.");
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
